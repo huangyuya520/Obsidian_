@@ -43,13 +43,13 @@ F### 1.设置本地密码安全策略
 ### 5.网络相关命令 
 
   查看netstat 有那些参数    netstat /? 
-  **查看本地和外部的    ip和端口    netstat -ano** 
+  ==**查看本地和外部的    ip和端口    netstat -ano**== 
   **查看网卡信息    ipconfig** 
   **查看网卡信息和dns    ipconfig /all** 
-  **判断主机是否存活    ping ip或主机名           icmp协议去访问目标地址的  TTL** 
+  **判断主机是否存活    ping   ip或主机名           icmp协议去访问目标地址的  TTL** 
   **强制返回ipv4 地址 ping -4 `<hostname>`**
-  **查看路由表    route print**
-  **查看arp信息    arp -a**
+  ==**查看路由表    route print**==
+  ==**查看arp信息    arp -a**==
   
   ==**重新获得IPV6地址     ipconfig /renew6 WLAN**==
 
@@ -96,7 +96,7 @@ F### 1.设置本地密码安全策略
   **移动文件  move <旧文件> <新文件>**
   **删除文件 del <文件名>**
   **创建文件夹 mkdir <文件夹名>**
-  **搜索文件命令 进入到某个盘搜索文件  cd /d c:\ && dir /b /s <文件名>**
+  ==**搜索文件命令 进入到某个盘搜索文件  cd /d c:\ && dir /b /s <文件名>**==
 
 
 
