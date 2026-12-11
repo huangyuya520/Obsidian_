@@ -23,9 +23,13 @@
 ==**grep -i `<filename>`  搜索相匹配的文件并打印输出出来**==
 **df -h 显示磁盘空间使用量情况**
 **ls -l <文件名> 查看文件权限信息**
-**python -m venv `<vnevname>`       设置python虚拟环境**
-**source <venv/bin/activate>       启动python虚拟环境**
-**deactivate            退出python虚拟环境**
+==**python -m venv `<vnevname>`       设置python虚拟环境**==
+==**source <venv/bin/activate>       启动python虚拟环境**==
+==**deactivate            退出python虚拟环境**==
+
+**==python -m http.server `<端口号>`         使用python建立一个HTTP本地网络服务**==
+
+
 **tar -czf <压缩文件名> <原文件名> 将一个文件打包为一个压缩文件**
 **tar -xzf <压缩文件名> 将文件解压**
 
