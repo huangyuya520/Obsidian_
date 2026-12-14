@@ -313,8 +313,8 @@ WHERE <xxx></xxx> IN (SELECT DISTINCT <cust_id> FROM <orders></orders> WHERE <xx
 **==SHOW GRANTS FOR CURRENT_USER();              查看当前登录用户自己的权限**==
 
 
-
-
+`SELECT * FROM mysql.user WHERE User = '用户名';`       **查看全局权限**
+`SELECT * FROM mysql.db WHERE User = '用户名';`           **查看数据库级权限**
 
 
 
