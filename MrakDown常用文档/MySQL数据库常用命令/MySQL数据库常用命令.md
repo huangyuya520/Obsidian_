@@ -298,6 +298,48 @@ WHERE <xxx></xxx> IN (SELECT DISTINCT <cust_id> FROM <orders></orders> WHERE <xx
 - **ASC: 按升序排序（默认）。**
 - **DESC: 按降序排序。**
 
+
+
+
+
+
+### 查看用户权限相关命令
+
+==**SELECT User, Host FROM mysql.user;             查看所有用户及主机**==
+==**SHOW GRANTS FOR `<用户名>@<主机名>`;            查看指定用户的权限**==
+
+==**SHOW GRANTS;==**
+**==-- 或==**
+**==SHOW GRANTS FOR CURRENT_USER();              查看当前登录用户自己的权限**==
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 # 常用重要的SQL函数
 
 ![MySQL 常用函数](fbf6ea1f0572e3df2d622ca9fb50d50c_720.jpg)
