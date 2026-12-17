@@ -389,7 +389,7 @@ PHP 使用了支持多语句执行的函数（如 `mysqli_multi_query` 或 PDO �
 如：SQLMAP
 
 
-[SQL注入(4)_进阶1](SQL注入(4)_进阶1.md)
+[SQL注入(10)_进阶1](SQL注入(10)_进阶1.md)
 
 
 
