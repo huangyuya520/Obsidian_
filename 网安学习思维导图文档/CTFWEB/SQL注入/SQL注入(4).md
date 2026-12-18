@@ -46,9 +46,8 @@
 - **异常模式（`PDO::ATTR_ERRMODE` 设为 `PDO::ERRMODE_EXCEPTION`）**：配合关闭前端错误回显，把 SQL 异常统一收口到日志系统，阻断报错注入以及表结构、绝对路径泄露。
 
 
-
-
-
+例：
+![](Pasted%20image%2020261218094500.png)
 
 
 
