@@ -33,6 +33,17 @@
 
 
 
+### 1. PDO 标准范式
+
+在建立 PDO 连接时，有四个安全选项属于护网基线必查项：
+
+- **DSN 中显式指定 `charset=utf8mb4`**：避免连接后再执行 `SET NAMES utf8mb4`，防止底层驱动层与服务端编码认知不一致引发宽字节绕过，同时规避 `utf8`（3 字节）截断问题。
+    
+- **关闭模拟预处理（`PDO::ATTR_EMULATE_PREPARES` 设为 `false`）**：`pdo_mysql` **默认开启**模拟预处理，即由 PHP 本地转义后拼成整条 SQL 发给数据库。将其设为 `false` 才会强制走 MySQL 二进制协议的**真实预编译**（先 `COM_STMT_PREPARE` 编译语法树，再 `COM_STMT_EXECUTE` 传参），彻底消除本地转义绕过和协议级多语句拼接。
+    
+- **禁用多语句执行（`PDO::MYSQL_ATTR_MULTI_STATEMENTS` 设为 `false`）**：真实预处理本身只允许单条语句，但 `$pdo` 的 `query()` 和 `exec()` 并不走预处理。显式关闭此项可从驱动层掐断堆叠注入链条（PHP 8.4 及以上版本可用 `Pdo\Mysql::ATTR_MULTI_STATEMENTS`）。
+    
+- **异常模式（`PDO::ATTR_ERRMODE` 设为 `PDO::ERRMODE_EXCEPTION`）**：配合关闭前端错误回显，把 SQL 异常统一收口到日志系统，阻断报错注入以及表结构、绝对路径泄露。
 
 
 
