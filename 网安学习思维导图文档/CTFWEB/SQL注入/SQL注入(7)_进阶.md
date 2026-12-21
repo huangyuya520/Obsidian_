@@ -1066,6 +1066,29 @@ SELECT 1 WHERE LEFT(USER(), 1) = 0x72;
 
 
 
+#### 7. 信息获取与长度计算类
+
+- **用系统变量代替无参函数**：`@@version`、`@@datadir`、`@@hostname` 等不带括号，常能绕过只匹配 `func()` 模式的规则。
+    
+- **同义系统函数互换**：`DATABASE()` / `SCHEMA()`；`USER()` / `SYSTEM_USER()` / `SESSION_USER()` / `CURRENT_USER()`（注意 `USER()` 表示客户端连接凭证，`CURRENT_USER()` 表示实际匹配到的授权账号，语义略有区别）。
+    
+- **长度函数互换**：`LENGTH()`（字节数）/ `OCTET_LENGTH()` / `CHAR_LENGTH()`（字符数）/ `BIT_LENGTH()`（比特数）。
+
+
+
+
+
+
+
+### 编码与协议层辅助变形
+
+在函数到达数据库前，如果过滤层（WAF 或网关）与后端业务框架在解码、解析上不一致，函数名本身还会被进一步伪装：
+
+- **双重 URL 编码**：例如后端在框架层之外又额外执行了一次 `urldecode`，使单次解码检测的 WAF 漏过编码后的函数名。
+    
+- **JSON Unicode 转义**：在 JSON 接口中将 `"sleep(5)"` 写成 `"\u0073leep(5)"`。若 WAF 未解析 JSON 转义而直接做文本正则匹配，后端反序列化后会还原为明文函数。
+    
+- **传输层切割**：如配合分块传输（Chunked Encoding）或 HTTP 参数污染（HPP），在解析逻辑不一致的代理与服务器之间拆散函数关键字。
 
 
 
