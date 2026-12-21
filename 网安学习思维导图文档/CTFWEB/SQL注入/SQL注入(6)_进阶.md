@@ -856,6 +856,8 @@ SELECT * FROM users WHERE name = 'admin\' AND role = ' OR 1=1 -- '
 
 
 
+### 内联注释绕过
+
 
 
 
