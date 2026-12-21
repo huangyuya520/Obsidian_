@@ -366,6 +366,13 @@ SELECT * FROM users WHERE username IN ('admin') AND id IN (1);
 
 
 
+例：
+![](20261221_175320.jpg)
+
+
+
+
+
 
 
 ### 模式匹配与正则表达式
