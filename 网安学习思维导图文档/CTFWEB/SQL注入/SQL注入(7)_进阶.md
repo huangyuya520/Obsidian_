@@ -1016,11 +1016,11 @@ SELECT 1 WHERE LEFT(USER(), 1) = 0x72;
 
 #### 3. 字符串拼接与聚合类
 
-|**被过滤目标**|**常见等价替代 / 变形**|**原理与跨库说明**|
-|---|---|---|
-|`CONCAT()`|`CONCAT_WS(sep, s1, s2, ...)`|带分隔符拼接（MySQL / PostgreSQL 等支持）|
-|`CONCAT()`|`||
-|`GROUP_CONCAT()`|`LIMIT offset, 1` 或 `JSON_ARRAYAGG()`|不做多行合并改为逐行读取，或在 MySQL 5.7.22+ 等支持 JSON 聚合的版本改用 `JSON_ARRAYAGG(col)`|
+| **被过滤目标**        | **常见等价替代 / 变形**                       | **原理与跨库说明**                                                         |
+| ---------------- | ------------------------------------- | ------------------------------------------------------------------- |
+| `CONCAT()`       | `CONCAT_WS(sep, s1, s2, ...)`         | 带分隔符拼接（MySQL / PostgreSQL 等支持）                                      |
+| `CONCAT()`       | `                                     |                                                                     |
+| `GROUP_CONCAT()` | `LIMIT offset, 1` 或 `JSON_ARRAYAGG()` | 不做多行合并改为逐行读取，或在 MySQL 5.7.22+ 等支持 JSON 聚合的版本改用 `JSON_ARRAYAGG(col)` |
 
 
 
@@ -1034,6 +1034,13 @@ SELECT 1 WHERE LEFT(USER(), 1) = 0x72;
 |`SLEEP()`|**复杂正则回溯**|构造长字符串后用复杂量词执行 `RLIKE`/`REGEXP` 匹配制造计算延迟（受正则引擎实现限制，MySQL 8.0 换用 ICU 正则引擎后与旧版表现不同）|
 |`SLEEP()`|`GET_LOCK(name, timeout)`|当同名锁已被另一会话占用时，等待超时可产生较精确延时|
 |跨库对应|PostgreSQL / SQL Server / Oracle|PostgreSQL：`pg_sleep(n)`、`generate_series()` 重计算；SQL Server：`WAITFOR DELAY '0:0:5'`（多需堆叠查询）；Oracle：`DBMS_PIPE.RECEIVE_MESSAGE()` 或有权限时的 `DBMS_LOCK.SLEEP()`|
+
+例：
+![](20261221_204905.jpg)
+
+
+
+
 
 
 
