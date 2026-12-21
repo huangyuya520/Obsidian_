@@ -801,6 +801,45 @@ SELECT * FROM users WHERE name = 'admin\' AND role = ' OR 1=1 -- '
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 例：
 
 ![](20261221_153557.jpg)
