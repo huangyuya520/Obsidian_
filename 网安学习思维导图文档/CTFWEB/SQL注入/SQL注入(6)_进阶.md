@@ -857,7 +857,7 @@ SELECT * FROM users WHERE name = 'admin\' AND role = ' OR 1=1 -- '
 
 
 ### 内联注释绕过
-
+**内联注释绕过**（Inline Comment Bypass，在 MySQL 官方文档中称为**可执行注释**或**条件执行注释**）本质上是利用 **解析差异（Parser Differential）**：前置的弱过滤器或正则表达式把注释标记当成无害文本忽略、误删或打断了关键字匹配，而后端的 MySQL 数据库引擎却会剥离注释外壳，**把其中的内容作为正常 SQL 代码解析执行**。
 
 
 
