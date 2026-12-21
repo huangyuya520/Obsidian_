@@ -806,6 +806,12 @@ SELECT username FROM users LIMIT 1 OFFSET 2;
 - **数据库差异**：MySQL、PostgreSQL 和 SQLite 均支持 `LIMIT ... OFFSET ...`；SQL Server（2012 及以上）通常使用 `ORDER BY id OFFSET 2 ROWS FETCH NEXT 1 ROWS ONLY`，同样不含逗号。
 
 
+例：
+![](20261221_201929.jpg)
+
+
+
+
 
 #### ==2. 字符串截取与定位绕过：`FROM ... FOR ...`、`POSITION`、`LIKE`==
 
@@ -834,6 +840,9 @@ SELECT database() REGEXP '^s';
 - **数据库差异**：`SUBSTRING(str FROM pos FOR len)` 和 `POSITION(sub IN str)` 属于 ANSI SQL 语法，PostgreSQL 也支持；SQL Server 的 `SUBSTRING()` 不支持 `FROM ... FOR ...`，但可以用 `LIKE` 模式匹配（例如 `LIKE 's%'`）规避。
 
 
+
+例：
+![](20261221_201929%201.jpg)
 
 
 
