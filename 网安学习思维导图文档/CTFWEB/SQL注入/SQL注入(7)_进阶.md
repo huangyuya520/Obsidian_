@@ -978,11 +978,90 @@ SELECT POSITION('d' IN 'admin');
 
 
 
-### 等价函数与无函数替代（核心绕过类别）
+### ==等价函数与无函数替代（核心绕过类别）==
 
 当 WAF 或代码规则将某些高危函数名列入严格黑名单后，测试者通常会转向语义等价的内置函数、系统变量或查询构造方式。具体可用性通常随数据库版本和权限配置而变化。
 
 
+#### 1. 字符串截取类（盲注逐字符读取）
+
+|**被过滤目标**|**常见等价替代 / 变形（MySQL 为例）**|**原理与跨库说明**|
+|---|---|---|
+|`SUBSTR()` / `SUBSTRING()`|`MID(str, pos, len)`|功能与 `SUBSTRING()` 基本一致（MySQL 常用）|
+|`SUBSTR()`|`RIGHT(LEFT(str, pos), 1)`|组合截取单个字符；例如 `RIGHT(LEFT('abcd', 2), 1)` 结果为 `'b'`|
+|`SUBSTR()`|`LPAD(str, pos, 'a')` / `RPAD(...)`|截断到指定长度，再配合 `RIGHT()` 或字符串比对逐位提取|
+|含逗号截取|`SUBSTRING(str FROM pos FOR len)`|PostgreSQL 也支持该写法，SQL Server 可用 `LEFT`/`RIGHT`/`STUFF`；Oracle 一般使用 `SUBSTR` 或 `REGEXP_SUBSTR`|
+
+
+
+
+#### 2. 字符编码与比较类（绕过引号或转换函数）
+
+|**被过滤目标**|**常见等价替代 / 变形（MySQL 为例）**|**原理与说明**|
+|---|---|---|
+|`ASCII()`|`ORD(str)`|对单字节 ASCII 字符结果与 `ASCII()` 相同，多字节字符返回编码整数值|
+|`ASCII()`|`CONV(HEX(str), 16, 10)`|先转为十六进制字符串，再转为十进制数值|
+|`CHAR()`|十六进制字面量 `0x6162`|直接用十六进制表示字符串，无需函数与单引号|
+|编码类函数整体禁用|直接使用 `LIKE`、`REGEXP`/`RLIKE` 或不等号比较|直接以字符串或十六进制做布尔判断（注意 MySQL 默认校对规则一般不区分大小写，需精确区分时可搭配 `BINARY`）|
+
+例：
+```
+-- 不使用 ASCII() / SUBSTR() 的布尔比较思路示意
+SELECT 1 WHERE USER() LIKE 'r%';
+SELECT 1 WHERE USER() REGEXP '^ro';
+SELECT 1 WHERE LEFT(USER(), 1) = 0x72;
+```
+
+
+
+#### 3. 字符串拼接与聚合类
+
+|**被过滤目标**|**常见等价替代 / 变形**|**原理与跨库说明**|
+|---|---|---|
+|`CONCAT()`|`CONCAT_WS(sep, s1, s2, ...)`|带分隔符拼接（MySQL / PostgreSQL 等支持）|
+|`CONCAT()`|`||
+|`GROUP_CONCAT()`|`LIMIT offset, 1` 或 `JSON_ARRAYAGG()`|不做多行合并改为逐行读取，或在 MySQL 5.7.22+ 等支持 JSON 聚合的版本改用 `JSON_ARRAYAGG(col)`|
+
+
+
+
+#### 4. 时间延迟类（时间盲注）
+
+|**被过滤目标**|**常见等价替代 / 变形**|**原理与说明**|
+|---|---|---|
+|`SLEEP()`|`BENCHMARK(count, expr)`|在 MySQL 中重复执行哈希等表达式（如 `SHA1('a')`）消耗 CPU 制造耗时|
+|`SLEEP()` / `BENCHMARK()`|**重查询延时（笛卡尔积）**|对多张系统表（如 `information_schema.columns`）执行交叉连接 `CROSS JOIN`，人为拉长查询耗时|
+|`SLEEP()`|**复杂正则回溯**|构造长字符串后用复杂量词执行 `RLIKE`/`REGEXP` 匹配制造计算延迟（受正则引擎实现限制，MySQL 8.0 换用 ICU 正则引擎后与旧版表现不同）|
+|`SLEEP()`|`GET_LOCK(name, timeout)`|当同名锁已被另一会话占用时，等待超时可产生较精确延时|
+|跨库对应|PostgreSQL / SQL Server / Oracle|PostgreSQL：`pg_sleep(n)`、`generate_series()` 重计算；SQL Server：`WAITFOR DELAY '0:0:5'`（多需堆叠查询）；Oracle：`DBMS_PIPE.RECEIVE_MESSAGE()` 或有权限时的 `DBMS_LOCK.SLEEP()`|
+
+
+
+#### 5. 条件判断与流程控制类
+
+- **`IF(cond, a, b)` 被过滤时**：
+    
+    - 首选标准 SQL 的 **`CASE WHEN cond THEN a ELSE b END`**，在主流数据库中通用性极强。
+        
+    - 在 MySQL 中也可用 **`ELT((cond) + 1, b, a)`**：当条件为假（`0`）时取第 1 项 `b`，为真（`1`）时取第 2 项 `a`。
+        
+    - 配合 `IFNULL()`、`NULLIF()`、`COALESCE()` 或子查询短路逻辑实现分支。
+
+
+
+
+
+#### 6. 报错注入类（回显型）
+
+在 MySQL 中，若 `UPDATEXML()` 与 `EXTRACTVALUE()` 被拦截，常见替代包括（均高度依赖具体 MySQL 版本及应用是否开启错误回显）：
+
+- **`FLOOR(RAND(0)*2)` + `GROUP BY`**：利用主键冲突触发 `Duplicate entry ... for key 'group_key'`。
+    
+- **GTID 相关函数**：如部分 5.6/5.7+ 环境中的 `GTID_SUBSET()`、`GTID_SUBTRACT()`，传入非法 GTID 字符串时可能在报错信息中回显参数值。
+    
+- **`EXP()` 溢出报错**：部分旧版本 MySQL 中对按位取反后的子查询求幂可能触发 `DOUBLE value is out of range`。
+    
+- **空间或 JSON 解析函数**：如 `ST_LatFromGeoHash()`、`JSON_KEYS()` 等在非法格式下可能回显错误数据片段。
 
 
 
@@ -1019,12 +1098,7 @@ SELECT POSITION('d' IN 'admin');
 
 
 
-
-
-
-
-
-
+例：
 
 ![](20261221_171512.jpg)
 
