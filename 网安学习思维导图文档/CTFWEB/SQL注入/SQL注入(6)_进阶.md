@@ -70,6 +70,11 @@
 
 
 
+- **键名与值必须双管齐下**：`array_map` 只遍历数组的值。如果业务中存在 `foreach ($_POST['fields'] as $col => $val)` 并将 `$col` 拼接进 SQL，写法 A 会直接失守。
+    
+- **隐蔽输入源遗漏**：上述挂载代码没有覆盖 `$_SERVER`（如 `X-Forwarded-For`、`Referer`、`User-Agent`）、`$_FILES['file']['name']` 以及 `file_get_contents('php://input')` 解析出的 JSON 参数。
+    
+- **本质局限**：`addslashes()` 仅对单引号、双引号、反斜杠和 `NUL` 生效，对数字型注入（无引号包裹）和 GBK 宽字节注入完全无效。
 
 
 
