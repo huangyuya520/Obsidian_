@@ -768,20 +768,42 @@ SELECT (ASCII(SUBSTRING(database(), 1, 1)) & 64) = 64;
 
 
 ## 逗号过滤绕过
+逗号（`,`）之所以常被纳入黑名单或 WAF 规则，是因为它在 `LIMIT` 分页、字符串截取函数、`UNION SELECT` 多列拼接和条件函数里频繁出现。但 SQL 语法本身存在大量等价表达，单纯过滤逗号往往很容易被原生关键字语法绕过（以下示例主要以 **MySQL** 为主，涉及跨数据库差异处会单独标注）
 
 
 
+==常见逗号绕过速查==
+
+|**常见场景**|**含逗号原写法**|**无逗号绕过写法**|**核心替代机制**|
+|---|---|---|---|
+|分页/逐行取数|`LIMIT 2, 1`|`LIMIT 1 OFFSET 2`|`OFFSET` 关键字|
+|字符串截取|`SUBSTR(str, 1, 1)`|`SUBSTR(str FROM 1 FOR 1)`|`FROM ... FOR ...`|
+|子串定位|`INSTR(str, 'a')`|`POSITION('a' IN str)`|`IN` 语法|
+|前缀/正则盲注|`LEFT(str, 1) = 's'`|`str LIKE 's%'` 或 `str REGEXP '^s'`|模糊/正则匹配|
+|多列联合查询|`UNION SELECT 1, 2, 3`|`UNION SELECT * FROM (SELECT 1)a JOIN (SELECT 2)b JOIN (SELECT 3)c`|`JOIN` 派生表拼接列|
+|条件分支判断|`IF(cond, a, b)`|`CASE WHEN cond THEN a ELSE b END`|标准条件表达式|
+|构造字符串|`CHAR(97, 98, 99)`|`0x616263`|十六进制字面量|
+|区间/枚举比较|`WHERE id IN (1, 2, 3)`|`WHERE id = 1 OR id = 2 OR id = 3` 或 `BETWEEN`|逻辑词/范围运算符|
 
 
 
+#### 1. `LIMIT` 分页与逐行取数绕过：`OFFSET`
+
+在盲注或报错注入中，逐条读取记录通常依赖 `LIMIT`。无逗号时可直接改用 `OFFSET` 关键字。
+
+例：
+```
+-- 含逗号：跳过前 2 行，取 1 行
+SELECT username FROM users LIMIT 2, 1;
+
+-- 绕过写法：注意参数顺序与上面相反！
+SELECT username FROM users LIMIT 1 OFFSET 2;
+```
 
 
-
-
-
-
-
-
+- **注**：`LIMIT x, y` 表示“跳过 x 行，取 y 行”；而 `LIMIT y OFFSET x` 表示“取 y 行，跳过 x 行”，两个数字的位置必须互换。
+    
+- **数据库差异**：MySQL、PostgreSQL 和 SQLite 均支持 `LIMIT ... OFFSET ...`；SQL Server（2012 及以上）通常使用 `ORDER BY id OFFSET 2 ROWS FETCH NEXT 1 ROWS ONLY`，同样不含逗号。
 
 
 
