@@ -485,6 +485,14 @@ SELECT * FROM users WHERE NOT (username <> 'admin');
 ```
 
 
+例：
+![](20261221_174700.jpg)
+
+
+
+
+
+
 
 
 
