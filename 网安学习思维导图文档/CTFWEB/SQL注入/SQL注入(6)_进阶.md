@@ -671,7 +671,7 @@ HANDLER users READ FIRST;
 
 
 
-#### 1. 经典单引号逃逸（`%df%27`）
+#### ==1. 经典单引号逃逸（`%df%27`）==
 
 假设后端 SQL 拼接模板为 `SELECT * FROM users WHERE id = '$id'`，并对 `$id` 调用 `addslashes()`，数据库连接设置为 GBK：
 
