@@ -186,6 +186,9 @@ SELECT(username)FROM(users)WHERE(id=1)
 
 
 
+例：
+![](20261221_170433.jpg)
+
 
 
 #### ==二、注释相关的绕过手法==
