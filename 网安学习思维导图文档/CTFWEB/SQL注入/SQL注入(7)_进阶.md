@@ -417,12 +417,9 @@ SELECT * FROM users WHERE username ~ '^admin$';
 - **要点**：必须加 `^` 和 `$` 锚点，否则 `REGEXP 'admin'` 会做子串匹配（例如同时命中 `'administrator'`）；若值内含 `.`、`+`、`?` 等正则元字符，也需转义。
 
 
+
 例：
-```
-
-```
-
-
+![](20261221_174425.jpg)
 
 
 
