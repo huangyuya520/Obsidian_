@@ -220,6 +220,12 @@ SELECT * FROM users WHERE id = 1 && 1=1;
 
 
 
+![](20261221_171512.jpg)
+
+
+
+
+
 
 ### 2. 关键字变形与双写绕过
 这类手法利用的是过滤代码在**匹配精度**或**替换逻辑**上的缺陷
@@ -235,6 +241,7 @@ SELECT * FROM users WHERE id = 1 && 1=1;
 $id = str_ireplace('and', '', $_GET['id']);
 // 输入: 1 anandd 1=1  --> 剔除中间的 and 后拼接为: 1 and 1=1
 ```
+
 
 
 
@@ -266,6 +273,8 @@ $id = str_ireplace('and', '', $_GET['id']);
 
 
 **==（略，与文章前半部分的“内联注释绕过”技巧相同）==**
+
+
 
 
 
@@ -1013,6 +1022,14 @@ SELECT 1 WHERE LEFT(USER(), 1) = 0x72;
 ```
 
 
+例：
+![](Pasted%20image%2020261221210540.png)
+
+
+
+
+
+
 
 #### 3. 字符串拼接与聚合类
 
@@ -1021,6 +1038,7 @@ SELECT 1 WHERE LEFT(USER(), 1) = 0x72;
 | `CONCAT()`       | `CONCAT_WS(sep, s1, s2, ...)`         | 带分隔符拼接（MySQL / PostgreSQL 等支持）                                      |
 | `CONCAT()`       | `                                     |                                                                     |
 | `GROUP_CONCAT()` | `LIMIT offset, 1` 或 `JSON_ARRAYAGG()` | 不做多行合并改为逐行读取，或在 MySQL 5.7.22+ 等支持 JSON 聚合的版本改用 `JSON_ARRAYAGG(col)` |
+
 
 
 
@@ -1081,6 +1099,15 @@ SELECT 1 WHERE LEFT(USER(), 1) = 0x72;
     
 - **长度函数互换**：`LENGTH()`（字节数）/ `OCTET_LENGTH()` / `CHAR_LENGTH()`（字符数）/ `BIT_LENGTH()`（比特数）。
 
+例：
+![](20261221_210553.jpg)
+
+
+
+
+
+
+
 
 
 
@@ -1101,36 +1128,6 @@ SELECT 1 WHERE LEFT(USER(), 1) = 0x72;
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-例：
-
-![](20261221_171512.jpg)
 
 
 
