@@ -992,9 +992,15 @@ SELECT id, role FROM accounts WHERE username = 'admin';
 ```
 
 
+如果防御方过滤了单引号 `'` 或敏感词明文 `admin`，但语句位置**允许传入字面量**（如无引号包裹的拼接或已逃逸出引号上下文），将其替换为 Hex 写法后：
 
+例：
+```
+-- 绕过检测：全程不包含单引号和 "admin" 明文
+SELECT id, role FROM accounts WHERE username = 0x61646d696e;
+```
 
-
+对 WAF 的普通正则来说，这只是一串以 `0x` 开头的合法字母与数字；但 MySQL 在字符串上下文中解析时，会把 `0x61646d696e` 视作对应的二进制字符串并参与等值匹配。
 
 
 
