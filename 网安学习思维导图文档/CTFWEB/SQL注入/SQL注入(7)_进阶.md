@@ -807,7 +807,7 @@ SELECT username FROM users LIMIT 1 OFFSET 2;
 
 
 
-#### 2. 字符串截取与定位绕过：`FROM ... FOR ...`、`POSITION`、`LIKE`
+#### ==2. 字符串截取与定位绕过：`FROM ... FOR ...`、`POSITION`、`LIKE`==
 
 布尔盲注和时间盲注的核心是逐字符判断数据，常用 `SUBSTR`、`SUBSTRING`、`MID`、`LEFT` 等函数。这些函数都有无需逗号的等价形式。
 
@@ -837,7 +837,7 @@ SELECT database() REGEXP '^s';
 
 
 
-#### 3. `UNION SELECT` 多列拼接绕过：`JOIN`
+#### ==3. `UNION SELECT` 多列拼接绕过：`JOIN`==
 
 联合查询需要保证前后 `SELECT` 的列数一致。当逗号被过滤时，无法直接写 `UNION SELECT 1, 2, 3`，此时可以通过**派生表（子查询）水平拼接**的方式构造多列结果：
 
