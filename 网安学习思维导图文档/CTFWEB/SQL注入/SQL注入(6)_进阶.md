@@ -424,7 +424,7 @@ HANDLER users READ FIRST;
 
 ## 过滤union select组合绕过
 
-
+**==（略，基本思路同上“过滤union/select等关键字绕过”思路相似）==**
 
 
 
