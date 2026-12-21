@@ -85,8 +85,6 @@
 
 
 
-
-
 # 绕过过滤手法
 
 ## 双写绕过
@@ -105,19 +103,30 @@
 3. **残余字符拼接**：前半段 `sel` 与后半段 `ect` 合并
     
 4. **最终进入 SQL 引擎**：`select`（语义完全恢复）
-    
+
+
 
 同理，`uniunionon` 经过单次剔除 `union` 后，剩余 `uni` + `on` → 还原为 `union`。
 
 
+例：
+![](20261221_092627.jpg)
 
 
 
+双写的位置并不固定，只要将内层完整关键字拆插在外层任意两个字符之间即可（如 `sselectelect`、`selselectect`、`selecselectt` 均等效）。
 
 
-
-
-
+|**目标关键字 / 标识符**|**过滤规则**|**双写构造示例**|**过滤后最终结果**|**实战要点**|
+|---|---|---|---|---|
+|`select`|过滤 `select`|`selselectect`|`select`|任意切分点均可，常用居中拆分|
+|`union`|过滤 `union`|`uniunionon`|`union`|常与 `select` 联动使用|
+|`and`|过滤 `and`|`anandd`|`and`|也可考虑用等价符号 `&&`（需 URL 编码为 `%26%26`）|
+|`or`|过滤 `or`|`oorr`|`or`|也可考虑用等价符号 `\|` 替代|
+|`where`|过滤 `where`|`whwhereere`|`where`|条件子句过滤时使用|
+|`order`|**过滤 `or`**|`oorrder`|`order`|**易错点**：`order` 内部含 `or`，不双写会变成 `der`|
+|`information_schema`|**过滤 `or`**|`infoorrmation_schema`|`information_schema`|**高频坑**：`information` 含 `or`，直接写会变成 `infmation`|
+|`password`|**过滤 `or`**|`passwoorrd`|`password`|**高频坑**：列名/字段名含过滤词同样会被误伤|
 
 
 
