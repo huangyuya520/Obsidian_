@@ -56,6 +56,10 @@ AES 加密分为 4步。
 - 逆向 MixColumn 子层, 逆向 ShiftRow 子层, 逆向 SubBytes 层，逆向 AddRoundKey()。
 
 例：
+
+![](Pasted%20image%2020261224103927.png)
+
+
 ![](Pasted%20image%2020261224103352.png)
 
 
