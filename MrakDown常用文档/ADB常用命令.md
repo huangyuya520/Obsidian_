@@ -151,14 +151,17 @@ _验证方法：_ 终端清晰列出每个分区名对应的块设备指向（�
 
 注：执行 dd 命令时，if= 代表输入源（车机分区），of= 代表输出目标（保存的镜像文件）。如果将两者写反，会直接覆写车机底层分区导致车机变砖无法开机。执行回车前请务必二次核对！
 
-**导出镜像**
-dd if=/dev/block/by-name/boot of=/sdcard/boot.img bs=4M
 
 
-**退出 Shell 并拉取到电脑当前目录**
-adb pull /sdcard/boot.img ./boot.img
+### 通过 ADB 管道直接流式写入电脑
+adb exec-out "dd if=/dev/block/by-name/boot 2>/dev/null" > boot.img
+
+# 若需要通过 su 提权执行： adb exec-out "su -c 'dd if=/dev/block/by-name/boot 2>/dev/null'" > boot.img
 
 
+
+**查看车机原分区的精确大小与 SHA256 值**
+adb shell "su -c 'blockdev --getsize64 /dev/block/by-name/boot && sha256sum /dev/block/by-name/boot'"
 
 
 
