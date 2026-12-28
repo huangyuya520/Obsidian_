@@ -56,8 +56,8 @@ adb usb      恢复USB模式
 
 ### 3. 进入 Android Shell
 ```
-# 进入设备终端
-adb shell
+# 进入指定设备终端
+adb -s <设备名称> shell
 
 # 直接执行一条命令
 adb shell <ls /sdcard>
