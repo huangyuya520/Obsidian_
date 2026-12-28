@@ -146,6 +146,7 @@
 **updatedb     更新创建文件索引**
 **locate `<filename>`      查找指定文件位置**
 **\*      称为通配符 搜索有xxx开头的文件 .xxx 结束的文件**
+**查shasum -a 256 `<filename>`      看文件的 SHA256 值**
 
 
 ### 用户相关命令
