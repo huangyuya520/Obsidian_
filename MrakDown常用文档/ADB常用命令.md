@@ -33,10 +33,10 @@ adb start-server       重启 ADB 服务
 ### 2. 无线连接设备
 ==手机和电脑需要处于同一网络==
 ```
-# 先通过 USB 连接手机，然后开启 TCP 模式
+# 先通过 USB 连接设备，然后开启 TCP 模式
 adb tcpip 5555
 
-# 查看手机 IP 地址
+# 查看设备的 IP 地址
 adb shell ip addr show <wlan0>
 
 # 连接设备
@@ -116,7 +116,27 @@ adb shell pm list packages | grep <packages name>
 
 ### 7. 提取系统的固件信息
 ```
+# 绝大多数安卓分区位于 `/dev/block/` 目录下，普通用户权限无法直接读取，必须提权
 
+# 搜索 by-name 目录的实际位置 find /dev/block -name "by-name"
+find /dev/block -name "by-name"
+
+# 根据上一步查到的路径列出所有分区（以下是常见路径示例） 
+ls -la /dev/block/by-name 
+# 或 
+ls -la /dev/block/bootdevice/by-name
+
+
+
+实际提取时，重点关注以下常见分区：
+
+- **`boot` / `init_boot`**：包含内核与启动镜像（最常提取，用于 Root 修补或救砖备份）。
+    
+- **`recovery`**：恢复模式分区。
+    
+- **`system` / `vendor` / `product` / `odm`**：系统和厂商驱动核心固件。较新的安卓车机通常会将这几个分区合并打包在一个名为 **`super`** 的动态大分区中。
+    
+- **`vbmeta`**：启动校验分区。
 
 
 
