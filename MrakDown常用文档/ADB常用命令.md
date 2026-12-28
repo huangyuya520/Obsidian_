@@ -155,8 +155,8 @@ _验证方法：_ 终端清晰列出每个分区名对应的块设备指向（�
 dd if=/dev/block/by-name/boot of=/sdcard/boot.img bs=4M
 
 
-
-
+**退出 Shell 并拉取到电脑当前目录**
+adb pull /sdcard/boot.img ./boot.img
 
 
 
