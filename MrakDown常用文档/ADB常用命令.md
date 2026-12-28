@@ -141,6 +141,21 @@ ls -la /dev/block/bootdevice/by-name
 
 
 
+注：**A/B 双槽位检查**：如果列出的分区带有 `_a` 和 `_b` 后缀（例如 `boot_a`、`boot_b`），先执行以下命令确认当前正在运行的是哪个槽位，避免提取到旧版本固件：
+
+getprop ro.boot.slot_suffix
+
+_验证方法：_ 终端清晰列出每个分区名对应的块设备指向（例如 `boot` 指向 `/dev/block/mmcblk0p15` 或 `/dev/block/sda15`），且能确定当前活跃的槽位后缀。
+
+
+
+
+
+
+
+
+
+
 
 
 
