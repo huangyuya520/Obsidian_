@@ -168,9 +168,12 @@
 **netsart -tuln 查看端口信息，-t表示tcp连接；-u表示udp连接；-l表示监听中的端口；-n表示直接使用数字形式显示地址和端口号**
 **ifconfig 查看网卡信息**
 **ping -c 4 URL 指定ping命令回显的次数**
-**curl URL    向指定 URL 发送 GET 请求，并将响应内容输出到终端**
-**wget URL  下载指定网络路径的文件**
-**ip addr show 显示所有网络接口的ip地址**
+**curl URL     向指定 URL 发送 GET 请求，并将响应内容输出到终端**
+**wget URL    下载指定网络路径的文件**
+**ip addr show    显示所有网络接口的ip地址**
+
+**ip route show default      看默认路由出口**
+
 **ip a  显示所有网络接口的ip地址**
 **whois URL   用于查找并显示有关域名、IP 地址和用户的信息**
 **dig URL  查询域名解析记录与dns服务器**
@@ -178,11 +181,15 @@
 **sudo systemctl restart NetworkManager   重启 NetworkManager 服务**
 
 
+
 ### 进程相关命令
 **ps -ef 以完整的格式显示所有进程**
 **ps -e --forest 以树的结构显示进程关系**
 kill -9 `<PID>` 强制关闭进程
 top 可动态显示 CPU、内存、进程 等资源使用情况
+
+
+
 
 ### 文件权限相关命令
 **chmod `<number>` ./.../`<filename>` 改变文件权限设置**
