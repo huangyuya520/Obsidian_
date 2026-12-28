@@ -40,6 +40,9 @@ F### 1.设置本地密码安全策略
 
   **打开远程桌面  mstsc** 
 
+
+
+
 ### 5.网络相关命令 
 
   查看netstat 有那些参数    netstat /? 
@@ -47,6 +50,7 @@ F### 1.设置本地密码安全策略
   **查看网卡信息    ipconfig** 
   **查看网卡信息和dns    ipconfig /all** 
   **判断主机是否存活    ping   ip或主机名           icmp协议去访问目标地址的  TTL** 
+  **==tracert    ip地址==       跟踪从一台主机到世界上任意一台其它主机之间的路由**
   **强制返回ipv4 地址 ping -4 `<hostname>`**
   ==**查看路由表    route print**==
   ==**查看arp信息    arp -a**==
