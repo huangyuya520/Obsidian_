@@ -56,6 +56,7 @@ F### 1.设置本地密码安全策略
   ==**查看arp信息    arp -a**==
 
 
+  **==断开网络链接             ipconfig /release==**
   ==**重新获得IPV6地址     ipconfig /renew6 WLAN**==
   **==重新获得IPV6地址      ipconfig /renew==**
 
