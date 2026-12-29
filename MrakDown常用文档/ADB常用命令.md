@@ -107,7 +107,7 @@ adb shell pm list packages | grep <packages name>
 # 查某个包名对应的 APK 路径
 adb shell pm path <包名>
 
-
+# 拉取到本地目录
 
 ```
 
