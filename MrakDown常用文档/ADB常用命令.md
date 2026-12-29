@@ -104,6 +104,11 @@ adb shell pm list packages -s
 # 搜索包含指定关键词的包名
 adb shell pm list packages | grep <packages name>
 
+# 查某个包名对应的 APK 路径
+adb shell pm path <包名>
+
+
+
 ```
 
 
