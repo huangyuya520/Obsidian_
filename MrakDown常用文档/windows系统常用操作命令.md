@@ -54,8 +54,10 @@ F### 1.设置本地密码安全策略
   **强制返回ipv4 地址 ping -4 `<hostname>`**
   ==**查看路由表    route print**==
   ==**查看arp信息    arp -a**==
-  
+
+
   ==**重新获得IPV6地址     ipconfig /renew6 WLAN**==
+  **==重新获得IPV6地址      ipconfig /renew==**
 
 
 
