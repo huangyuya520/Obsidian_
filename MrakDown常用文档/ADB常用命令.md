@@ -107,7 +107,8 @@ adb shell "find /system /vendor /product /system_ext /oem /odm /preload /data -n
 # 搜索包含指定关键词的包名
 adb shell pm list packages | grep <packages name>
 
-# 实用技巧：在车机上打开目标 App，直接获取当前前台应用的包名 adb shell dumpsys activity activities | grep -E "mResumedActivity|topResumedActivity"
+# 实用技巧：在车机上打开目标 App，直接获取当前前台应用的包名 
+adb shell dumpsys activity activities | grep -E "mResumedActivity|topResumedActivity"
 
 # 查某个包名对应的 APK 路径
 adb shell pm path <包名>
