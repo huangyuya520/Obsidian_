@@ -96,7 +96,7 @@ exit    退出Shell
 adb shell pm list packages
 
 # 查看当前焦点窗口对应的包名和Activity 
-adb shell dumpsys window | grep -E "mCurrentFocus|mFocusedApp"
+adb shell "dumpsys window | grep -E 'mCurrentFocus|mFocusedApp'"
 
 # 查看系统应用
 adb shell pm list packages -s
