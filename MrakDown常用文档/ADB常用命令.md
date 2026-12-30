@@ -195,8 +195,13 @@ adb shell "su -c 'blockdev --getsize64 /dev/block/by-name/boot && sha256sum /dev
 
 
 
-### 8
-(略)
+### 8 导出Android日志
+```
+# logcat导出日志
+adb logcat -v threadtime > xxx.txt
+```
+
+
 
 ### 9
 (略)
