@@ -95,11 +95,14 @@ exit    退出Shell
 # 查看所有应用包名
 adb shell pm list packages
 
-# 查看第三方应用
-adb shell pm list packages -3
+# 查看当前焦点窗口对应的包名和Activity 
+adb shell dumpsys window | grep -E "mCurrentFocus|mFocusedApp"
 
 # 查看系统应用
 adb shell pm list packages -s
+
+# 直接按后缀全盘扫描（过滤权限报错噪音）
+adb shell "find /system /vendor /product /system_ext /oem /odm /preload /data -name '*.apk' 2>/dev/null"
 
 # 搜索包含指定关键词的包名
 adb shell pm list packages | grep <packages name>
