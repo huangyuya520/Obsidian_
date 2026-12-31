@@ -48,7 +48,17 @@ SHOW GLOBAL VARIABLES LIKE 'secure_file_priv';
 
 
 
+### 2. 数据库账号权限：`FILE` 权限
 
+即便 `secure_file_priv` 为空，当前执行 SQL 的数据库用户也必须拥有全局的 **`FILE`** 权限。
+
+- `root` 账号默认具备此权限。
+    
+- 检查账号权限分配：
+
+```
+SELECT user, host, File_priv FROM mysql.user;
+```
 
 
 
