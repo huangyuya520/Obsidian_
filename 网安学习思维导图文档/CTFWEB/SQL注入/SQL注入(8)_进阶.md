@@ -94,7 +94,17 @@ SELECT user, host, File_priv FROM mysql.user;
 
 
 
+
+
+
+
+
+
+
+
+
 ## 配置项2：使用文件进行写入
+“文件写入”则是攻击者将数据库权限转化为操作系统或 Web 层代码执行权限（如写入 WebShell）的核心跳板
 
 
 
@@ -117,12 +127,9 @@ SELECT user, host, File_priv FROM mysql.user;
 
 
 
+例：
 
-
-
-
-
-
+![](20261231_185826.jpg)
 
 
 
