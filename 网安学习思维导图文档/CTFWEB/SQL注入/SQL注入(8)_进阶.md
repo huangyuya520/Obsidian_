@@ -138,6 +138,7 @@ SELECT user, host, File_priv FROM mysql.user;
 | **`INTO DUMPFILE`** | 面向二进制导出；仅限单行写入，**不做任何换行或字符转义**   | 写入完整的二进制文件（如 UDF 提权所需的 `.so` / `.dll`） |
 
 
+
 >**两项硬性规则：**
 
 - **不可覆盖已有文件：** 出于防误删机制，目标文件名必须不存在，否则 MySQL 会直接报错（`File '...' already exists`），因此无法直接覆盖已有的正常业务代码。
@@ -159,11 +160,11 @@ SELECT user, host, File_priv FROM mysql.user;
     - 为指定目录（如 `/var/lib/mysql-files/`）时，仅允许写入该目录；除非 Web 服务器错误地将该目录映射为了脚本解析目录，否则无法 GetShell。
         
     - 为 `""`（空字符串）时，无路径限制，风险极高。
-        
+    
 2. **数据库账号权限（`FILE` 权限）：**
     
     - 当前执行查询的数据库账号必须拥有全局 **`FILE`** 权限（可通过 `SELECT user, host, File_priv FROM mysql.user;` 审计）。
-        
+    
 3. **操作系统目录写权限（极易忽略的薄弱点）：**
     
     - 即使数据库层面全部放行，运行 `mysqld` 进程的系统用户（Linux 下多为 `mysql`）也必须对目标 Web 目录拥有操作系统级的**写权限（`w`）**。实战中很多写入成功并非因为 `mysql` 权限高，而是运维给网站或上传目录配置了 `chmod 777`。
