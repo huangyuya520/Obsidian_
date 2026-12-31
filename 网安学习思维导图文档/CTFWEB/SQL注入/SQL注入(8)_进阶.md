@@ -8,6 +8,25 @@
 
 
 
+### 1. “文件读取”是 GetShell 的关键环节
+向服务器写入 ==WebShell==（如通过 `INTO OUTFILE`）通常面临一个硬性前提：==**必须知道网站的可写绝对路径**==。文件读取能力主要在以下两个场景中打通 GetShell 链路：
+
+- **定位网站绝对路径：** 通过读取 Web 中间件配置文件（如 Nginx 的 `/etc/nginx/nginx.conf`、Apache 的 `httpd.conf` 或 `vhosts.conf`），直接获取网站根目录（例如 `/var/www/html`）及解析规则。
+    
+- **窃取敏感凭证与源码：** 读取应用配置文件（如 `config.php`、`.env`）、系统文件（如 `/etc/passwd`、`/proc/self/environ`）或后台源码，从中发现数据库高权限账号、后台路径、上传点漏洞或密钥，实现间接 GetShell。
+
+
+例如，在典型排查场景中，若数据库配置存在缺陷，攻击者只需通过注入点调用 `LOAD_FILE('/etc/nginx/sites-enabled/default')`，就能在页面回显中看到 `root /var/www/app/public;`，从而解决“找不到写入目录”的障碍。
+
+
+
+
+### 2. MySQL 中“文件读取”的核心配置与条件
+
+
+
+
+
 
 
 
