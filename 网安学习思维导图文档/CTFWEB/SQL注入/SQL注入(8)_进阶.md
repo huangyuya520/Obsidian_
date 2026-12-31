@@ -90,9 +90,9 @@ SELECT user, host, File_priv FROM mysql.user;
 
 
 
+例：
 
-
-
+![](20261231_185826.jpg)
 
 
 
@@ -175,49 +175,6 @@ SELECT user, host, File_priv FROM mysql.user;
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-例：
-
-![](20261231_185826.jpg)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 例：
 
 ![](20261231_183921.jpg)
@@ -231,29 +188,60 @@ SELECT user, host, File_priv FROM mysql.user;
 
 
 
+# 补：控制文件读写配置项secure_file_priv介绍
+`secure_file_priv` 是 MySQL 的系统安全变量，==用于限制数据库服务在操作系统上执行文件读写操作的目录范围==，也是防御 SQL 注入通过写文件实现 Getshell（获取服务器控制权）的关键防线。
+
+
+
+## 一、作用范围与核心特性
+
+- **受控的 SQL 操作**：该参数直接限制以下文件读写功能：
+    
+    - **写文件（常被用于写入 Webshell）**：`SELECT ... INTO OUTFILE`、`SELECT ... INTO DUMPFILE`
+        
+    - **读文件（常被用于读取源码或系统配置）**：`LOAD_FILE()`、`LOAD DATA INFILE`
+    
+- **静态只读属性**：`secure_file_priv` 是**只读全局变量**，无法在数据库运行期间通过 `SET GLOBAL` 等 SQL 语句动态修改（强行修改会触发报错 `ERROR 1238: Variable 'secure_file_priv' is a read only variable`）。只能通过修改配置文件或启动参数，并重启 MySQL 服务后才能生效。
 
 
 
 
 
 
+## ==二、三种取值及安全影响==
+
+| **配置取值**                                      | **含义与行为**      | **安全等级与风险说明**                                                             |
+| --------------------------------------------- | -------------- | ------------------------------------------------------------------------- |
+| **`NULL`**                                    | 彻底禁止导入与导出操作    | **最高（推荐）**。直接阻断 `INTO OUTFILE` 写马与 `LOAD_FILE()` 读文件，执行相关函数会报错或返回 `NULL`。 |
+| **具体目录路径**<br><br>（如 `/var/lib/mysql-files/`） | 仅允许在该指定目录内读写文件 | **较高**。只要该目录不在 Web 根目录下，且 Web 服务器不会解析其中文件，攻击者就无法写入可执行的 Webshell。          |
+| **空字符串 `""`**<br><br>（配置文件中留空）                | 不限制任何目录        | **高危**。MySQL 可读写其系统运行账号拥有权限的任意路径，一旦存在 SQL 注入且满足其他前置条件，极易直接 Getshell。      |
+
+>注：**版本默认差异**：从 MySQL 5.7.6 及以上版本开始，官方发行包通常默认将 `secure_file_priv` 设为特定隔离目录（如 Linux 下的 `/var/lib/mysql-files/`）或 `NULL`；而老版本或部分本地集成环境（如某些版本的 phpStudy）可能会将其默认置空。
 
 
 
 
 
+## 三、查看该安全配置项方法
+
+**1. 查看当前生效值**
+
+登录数据库后执行以下任意一条语句：
+
+例：
+
+```
+SHOW VARIABLES LIKE 'secure_file_priv';
+-- 或者
+SELECT @@secure_file_priv;
+```
 
 
 
 
+例：
 
-
-
-
-
-
-
-
+![](20261231_191401.jpg)
 
 
 
