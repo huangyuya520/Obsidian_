@@ -94,7 +94,7 @@ SELECT user, host, File_priv FROM mysql.user;
 
 
 
-
+## 配置项2：使用文件进行写入
 
 
 
