@@ -170,7 +170,36 @@ PostgreSQL 的逻辑组织呈严格的四级树状结构：**Database Cluster（
 
 
 
-#### 基本信息查询
+### 基本信息查询
+
+
+#### 一、基础环境与身份权限查询
+这类语句用于识别数据库指纹（判断是否存在已知 CVE 漏洞）以及评估当前连接账号的权限边界。
+
+例：
+```
+-- 1. 查询数据库版本、编译环境及底层操作系统架构
+SELECT version();
+
+-- 2. 查询当前连接的数据库名称
+SELECT current_database();
+
+-- 3. 查询当前执行上下文的用户与原始登录会话用户
+SELECT current_user;      -- 当前有效权限角色（受 SET ROLE 或 SECURITY DEFINER 影响）
+SELECT session_user;      -- 最初建立连接时的认证用户
+
+-- 4. 检查当前账号是否为超级用户（返回 'on' 表示拥有最高权限，安全风险极高）
+SELECT current_setting('is_superuser');
+
+-- 5. 查询服务端与客户端的 IP 及端口信息
+SELECT inet_server_addr(), inet_server_port();
+SELECT inet_client_addr(), inet_client_port();
+
+-- 6. 查询数据存储目录路径（通常需要超级用户或特定监控角色权限）
+SELECT current_setting('data_directory');
+```
+
+>注：**安全关注点**：在 PostgreSQL 中，如果 Web 应用连接账号具备超级用户（`Superuser`）或 `pg_execute_server_program` 权限，SQL 注入漏洞极易通过 `COPY ... TO PROGRAM` 直接升级为操作系统命令执行。
 
 
 
