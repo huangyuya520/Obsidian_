@@ -307,6 +307,7 @@ FROM pg_stat_activity;
 
 
 
+![](20270101_150715.jpg)
 
 
 
