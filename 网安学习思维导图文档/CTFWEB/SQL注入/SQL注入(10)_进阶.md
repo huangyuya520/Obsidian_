@@ -3,6 +3,36 @@
 
 
 ## 补：PostgreSQL介绍
+==**PostgreSQL** 是一款开源的对象-关系型数据库管理系统（ORDBMS），默认监听 **5432** 端口。==在网络安全与 SQL 注入防护领域，它以**严格的 SQL 标准合规性、强类型检查、原生支持堆叠查询**以及**强大的扩展机制**著称：对防御者而言，它的权限颗粒度和强类型校验提供了扎实的底层防线；但一旦因配置不当或高权限运行而遭遇 SQL 注入，其内置的命令执行与文件操作特性也会使危害迅速扩大至操作系统层。
+
+
+
+### 一、底层架构与逻辑层级
+
+PostgreSQL 采用**多进程架构**（而非 MySQL 的多线程架构）。下图展示了其核心运行结构：主控进程 **Postmaster** 监听连接请求，每接入一个客户端便派生独立的 **Backend Process** 进行处理，多个后端进程共享 **Shared Memory**，并由 **Logging Collector** 等后台工具进程（Utility Processes）统一管理日志（**Log files**）与底层磁盘数据文件（**Data Files**、**Physical Files**）。
+
+
+
+==从安全视角看，这一架构带来两个关键特征：==
+
+- **操作系统级强制降权**：PostgreSQL 禁止以 Linux 的 `root` 身份启动，所有 `Backend Process` 默认运行在低权限的系统账号（通常是 `postgres`）下，天然限制了数据库被攻破后的直接 OS 权限。
+    
+- **严格的逻辑隔离层级**：其数据组织结构为 **Database Cluster（实例） → Database（数据库） → Schema（模式，默认 `public`） → Table / View / Function（对象）**。与 MySQL 不同，PostgreSQL **不支持单连接直接跨库查询**（除非显式安装并授权 `dblink` 或 `postgres_fdw` 外部数据封装扩展），这使得注入攻击的默认影响面被收敛在当前连接的数据库内部。
+
+
+
+
+在信息收集与元数据审计中，核心依赖两套系统视图：
+
+- **`information_schema`**：遵循 ANSI SQL 标准的视图（如 `information_schema.tables`、`information_schema.columns`）。
+    
+- **`pg_catalog`**：PostgreSQL 原生底层系统目录，包含更丰富的安全元数据，例如 `pg_database`（库列表）、`pg_tables`（表列表）、`pg_roles`（角色与权限）、`pg_shadow`（含密码哈希，仅超级用户可读）以及 `pg_stat_activity`（当前活跃会话与执行语句）。
+
+
+
+
+
+
 
 
 
