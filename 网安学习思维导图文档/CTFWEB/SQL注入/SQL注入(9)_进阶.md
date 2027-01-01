@@ -9,11 +9,46 @@
 
 
 
+### 一、核心风险配置项详解（以 MySQL 为主）
+
+MySQL 存在多类日志，但在 GetShell 防护中，需要重点区分**运行时可动态修改**与**仅启动时只读**两类配置：
+
+|**日志类型**|**核心配置项**|**运行时动态修改**|**受 secure_file_priv 限制**|**GetShell 风险等级**|
+|---|---|---|---|---|
+|**通用查询日志**|`general_log` / `general_log_file`|支持（`SET GLOBAL`）|**否**|**高（最常见）**|
+|**慢查询日志**|`slow_query_log` / `slow_query_log_file`|支持（`SET GLOBAL`）|**否**|**高（更隐蔽）**|
+|**日志输出目标**|`log_output`|支持（`SET GLOBAL`）|**否**|**中（决定是否落盘）**|
+|**错误日志 / 二进制日志**|`log_error` / `log_bin_basename`|不支持（只读变量）|否|低（无法直接通过 SQL 改路径）|
 
 
 
 
 
+#### 1. 通用查询日志（General Query Log）
+
+- **`general_log`**：开关项，默认 `OFF`。开启（`ON`）后，MySQL 会将客户端发来的**每一条** SQL 语句（无论是否执行成功、是否耗时）完整记录下来。
+    
+- **`general_log_file`**：路径项，指定日志写入的绝对路径。
+    
+- **`log_output`**：决定日志输出去向，默认为 `FILE`（写入磁盘文件），也可设为 `TABLE`（写入 `mysql.general_log` 表）或 `NONE`。如果原本为 `TABLE`，攻击者只需同时将其改为 `FILE` 即可重新落盘。
+    
+- **滥用机制（原理复盘）**：攻击者通过 `SET GLOBAL` 将 `general_log_file` 指向 Web 目录下的脚本文件并开启日志，随后发送一条含脚本标签的普通查询语句（日志会将单引号内的载荷原样记录进目标文件），完成后再关闭日志并恢复路径以隐藏痕迹：
+
+例：
+```
+-- 1. 查看当前日志配置状态
+SHOW VARIABLES LIKE '%general%';
+
+-- 2. 修改日志落盘路径并开启记录（需高权限且支持多语句或直连）
+SET GLOBAL general_log_file = '/var/www/html/audit_test.php';
+SET GLOBAL general_log = 'ON';
+
+-- 3. 触发日志写入（SQL 语句本身会被原样记入上述文件）
+SELECT '<?php /* payload placeholder */ ?>';
+
+-- 4. 恢复配置，避免日志文件持续膨胀引发业务异常或告警
+SET GLOBAL general_log = 'OFF';
+```
 
 
 
