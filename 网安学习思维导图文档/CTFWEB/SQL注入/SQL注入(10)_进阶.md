@@ -204,26 +204,57 @@ SELECT current_setting('data_directory');
 
 
 例：
-![](20270101_144644.jpg)
+
+
+![](20270101_145452.jpg)
 
 
 
 
 
+### 二、库、模式与表结构查询（元数据枚举）
+
+PostgreSQL 提供两套主要的元数据查询途径：遵循 SQL 标准的 `information_schema` 视图，以及 PostgreSQL 原生的 `pg_catalog` 系统目录（如 `pg_database`、`pg_tables`）。
+
+
+1. 查询所有数据库
+例：
+```
+-- 列出所有非模板数据库（排除 template0 和 template1）
+SELECT datname FROM pg_database WHERE datistemplate = false;
+```
+
+
+2. 查询当前数据库中的所有 Schema（模式）
+例：
+```
+-- 方式一：通过标准视图 information_schema
+SELECT schema_name FROM information_schema.schemata;
+
+-- 方式二：通过原生系统目录 pg_namespace（过滤系统内置模式）
+SELECT nspname FROM pg_namespace 
+WHERE nspname NOT LIKE 'pg_%' AND nspname != 'information_schema';
+```
 
 
 
 
+3. 查询指定 Schema 下的所有表名
 
+业务表默认存放在 `public` 模式中，部分架构会使用自定义 Schema。
 
+例：
+```
+-- 方式一：使用 information_schema（最常见于自动化扫描工具）
+SELECT table_name 
+FROM information_schema.tables 
+WHERE table_schema = 'public';
 
-
-
-
-
-
-
-
+-- 方式二：使用原生视图 pg_tables（语句更简短，常被用来绕过简单的关键字过滤）
+SELECT tablename 
+FROM pg_tables 
+WHERE schemaname = 'public';
+```
 
 
 
