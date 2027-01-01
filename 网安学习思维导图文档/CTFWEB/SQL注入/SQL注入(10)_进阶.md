@@ -212,7 +212,7 @@ SELECT current_setting('data_directory');
 
 
 
-### 二、库、模式与表结构查询（元数据枚举）
+#### 二、库、模式与表结构查询（元数据枚举）
 
 PostgreSQL 提供两套主要的元数据查询途径：遵循 SQL 标准的 `information_schema` 视图，以及 PostgreSQL 原生的 `pg_catalog` 系统目录（如 `pg_database`、`pg_tables`）。
 
@@ -281,7 +281,7 @@ WHERE c.relname = 'users'
 
 
 
-### 三、角色权限、扩展与会话审计查询
+#### 三、角色权限、扩展与会话审计查询
 
 这类查询常用于安全基线核查，确认是否存在过度授权、危险插件或异常活跃连接。
 
