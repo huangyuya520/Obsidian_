@@ -7,6 +7,12 @@
 
 
 
+例：
+
+![](20270101_142505.jpg)
+
+
+
 ### 一、底层架构与逻辑层级
 
 PostgreSQL 采用**多进程架构**（而非 MySQL 的多线程架构）。下图展示了其核心运行结构：主控进程 **Postmaster** 监听连接请求，每接入一个客户端便派生独立的 **Backend Process** 进行处理，多个后端进程共享 **Shared Memory**，并由 **Logging Collector** 等后台工具进程（Utility Processes）统一管理日志（**Log files**）与底层磁盘数据文件（**Data Files**、**Physical Files**）。
@@ -29,40 +35,39 @@ PostgreSQL 采用**多进程架构**（而非 MySQL 的多线程架构）。下�
 - **`pg_catalog`**：PostgreSQL 原生底层系统目录，包含更丰富的安全元数据，例如 `pg_database`（库列表）、`pg_tables`（表列表）、`pg_roles`（角色与权限）、`pg_shadow`（含密码哈希，仅超级用户可读）以及 `pg_stat_activity`（当前活跃会话与执行语句）。
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 例：
+![](20270101_143020.jpg)
 
-![](20270101_142505.jpg)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
