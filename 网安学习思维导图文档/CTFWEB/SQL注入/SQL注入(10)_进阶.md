@@ -259,14 +259,51 @@ WHERE schemaname = 'public';
 
 
 
+4. 查询指定表的字段（列）信息
+
+例：
+```
+-- 方式一：使用 information_schema 查询字段名及数据类型
+SELECT column_name, data_type 
+FROM information_schema.columns 
+WHERE table_schema = 'public' AND table_name = 'users';
+
+-- 方式二：使用原生系统表 pg_attribute 与 pg_class 关联查询（过滤系统隐藏列与已删除列）
+SELECT a.attname AS column_name
+FROM pg_attribute a
+JOIN pg_class c ON a.attrelid = c.oid
+WHERE c.relname = 'users' 
+  AND a.attnum > 0 
+  AND NOT a.attisdropped;
+```
 
 
 
 
 
+### 三、角色权限、扩展与会话审计查询
+
+这类查询常用于安全基线核查，确认是否存在过度授权、危险插件或异常活跃连接。
 
 
+例：
+```
+-- 1. 查询所有数据库角色及其关键高危权限标志
+SELECT rolname, rolsuper, rolcreaterole, rolcreatedb, rolcanlogin 
+FROM pg_roles;
 
+-- 2. 查看当前用户对各业务表的具体操作权限
+SELECT table_schema, table_name, privilege_type 
+FROM information_schema.role_table_grants 
+WHERE grantee = current_user;
+
+-- 3. 查看已安装的数据库扩展（如 dblink、file_fdw 等可能扩大攻击面的扩展）
+SELECT extname, extversion FROM pg_extension;
+
+-- 4. 查看当前活跃会话及正在执行的 SQL（非超级用户通常只能看到自己的查询详情）
+SELECT pid, usename, datname, client_addr, state, query 
+FROM pg_stat_activity;
+```
 
 
 
