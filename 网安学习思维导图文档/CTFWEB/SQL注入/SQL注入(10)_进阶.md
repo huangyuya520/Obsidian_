@@ -84,7 +84,7 @@ PostgreSQL 的逻辑组织呈严格的四级树状结构：**Database Cluster（
 
 #### 二、物理存储结构：`$PGDATA` 目录与 OID 映射
 
-在操作系统磁盘上，整个 **database cluster** 对应一个主数据目录 **`$PGDATA/`**（即 `base directory`）。下图展示了其核心物理布局：PostgreSQL 不直接以库名或表名命名磁盘文件，而是为每个数据库和表分配唯一的数字标识符 **OID（Object Identifier）**，并将各数据库存放在 `base/` 下对应的 OID 子目录中（如 `1/(template0)`、`12891/(template1)`、`12896/(postgres)`），每个数据表在磁盘上由对应 OID 的数据文件以及空闲空间映射（free-space maps）与可见性映射（visibility maps）等附属文件组成。
+在操作系统磁盘上，整个 ==**database cluster**== 对应一个主数据目录 **`$PGDATA/`**（即 `base directory`）。下图展示了其核心物理布局：PostgreSQL 不直接以库名或表名命名磁盘文件，而是为每个数据库和表分配唯一的数字标识符 **OID（Object Identifier）**，并将各数据库存放在 `base/` 下对应的 OID 子目录中（如 `1/(template0)`、`12891/(template1)`、`12896/(postgres)`），每个数据表在磁盘上由对应 OID 的数据文件以及空闲空间映射（free-space maps）与可见性映射（visibility maps）等附属文件组成。
 
 
 例：
@@ -92,19 +92,53 @@ PostgreSQL 的逻辑组织呈严格的四级树状结构：**Database Cluster（
 
 
 
+从安全审计与应急响应角度，`$PGDATA/` 下的关键目录与文件各具高敏价值：
+
+|**路径 / 文件**|**核心存储内容**|**安全审计与攻防关注点**|
+|---|---|---|
+|**`postgresql.conf`**|实例全局运行参数（端口、监听地址、日志、SSL 等）|审计暴露面与日志策略的基准文件|
+|**`postgresql.auto.conf`**|由 `ALTER SYSTEM` 命令动态写入的参数（**优先级高于 `postgresql.conf`**）|**隐蔽持久化点**：高权限注入可能通过 `ALTER SYSTEM` 修改动态加载库或日志路径|
+|**`pg_hba.conf`**|基于主机的客户端访问控制与认证方式|决定内网信任网段与认证算法（应排查是否存在 `trust` 或弱 `md5`）|
+|**`base/<DB_OID>/`**|各业务数据库的表、索引、FSM 与 VM 文件（单文件默认 1GB 切分，页大小 8KB）|数据库最核心的资产落盘区；未加密时若 OS 权限失守可直接提取原始数据页|
+|**`global/`**|跨库共享的全局系统表数据（如角色、密码哈希、数据库列表）|包含 `pg_authid` 等高敏元数据，属于最高保护级别目录|
+|**`pg_wal/`**（旧版 `pg_xlog/`）|预写式日志（Write-Ahead Logging）|记录所有数据修改操作，既可用于入侵后取证回溯，也需防备份泄露导致敏感数据外泄|
+|**`pg_tblspc/`**|指向自定义外部 **`tablespace`** 的符号链接|审计非默认存储路径，防范将数据库写入目录错误指向 Web 根目录|
+|**`pg_stat/` & `pg_logical/`**|运行统计信息与逻辑复制状态数据|用于排查异常数据同步（逻辑复制通道可能被滥用于隐蔽数据外带）|
+
+
+>注：**与文件读取注入的关联**：PostgreSQL 内置的 `pg_read_file()` 等函数默认仅限超级用户或 `pg_read_server_files` 角色调用，且早期版本曾限制仅读取 `$PGDATA` 目录内文件。一旦高权限账号发生注入，读取 `pg_hba.conf` 和 `postgresql.conf` 往往是攻击者摸清内网拓扑与安全配置的第一步。
 
 
 
 
 
 
+#### 三、核心系统表与视图（SQL 注入审计重点）
+
+在 SQL 注入中，攻击者必须先探测数据库结构与权限状态才能进一步利用。PostgreSQL 提供了两套并行的元数据查询入口：
+
+1. **`information_schema`**：遵循 ANSI SQL 标准的只读视图集合，字段名与 MySQL、SQL Server 高度兼容，是自动化注入工具（如 SQLMap）的首选。它会自动过滤掉当前角色无权访问的对象。
+    
+2. **`pg_catalog`**：PostgreSQL 原生底层系统目录，性能更高且信息更全，包含角色属性、密码哈希、全局运行参数及实时会话 SQL。需要注意的是，**`pg_catalog` 中大部分目录表对普通低权限用户默认可读**（仅 `pg_shadow`、`pg_authid` 等极少数凭据表强制要求 `SUPERUSER`）。
+    
+
+下表按安全审计与攻防阶段梳理了最关键的系统表与视图：
 
 
-
-
-
-
-
+|**审计维度**|**核心系统表 / 视图**|**关键字段与信息价值**|**权限要求与防御重点**|
+|---|---|---|---|
+|**库与模式探测**|`pg_catalog.pg_database`|`datname`（实例内所有数据库名）、`datdba`（所有者）|默认对普通用户可读；WAF 应监控对其的异常枚举|
+||`information_schema.schemata` / `pg_catalog.pg_namespace`|`schema_name` / `nspname`（当前库内所有 Schema）|用于定位非 `public` 的隐藏业务 Schema|
+|**表与列探测**|`information_schema.tables` / `pg_catalog.pg_tables`|`table_schema`、`table_name` / `schemaname`、`tablename`|审计时常结合 `schemaname = 'public'` 排除系统表干扰|
+||`pg_catalog.pg_class`|`relname`（表/视图/索引名）、`relkind`（`'r'` 为普通表）|绕过常规 `information_schema` 关键字拦截的常见替代目标|
+||`information_schema.columns` / `pg_catalog.pg_attribute`|`column_name`、`data_type` / `attname`（字段名）|强类型特性下，注入必须同时获知列名与类型才能构造 `UNION`|
+|**角色与提权审计**|`pg_catalog.pg_roles` / `pg_catalog.pg_user`|`rolname`、`rolsuper`（是否超管）、`rolcreaterole`、`rolbypassrls`|用于判断当前注入点权限级别；`pg_user` 中密码字段已脱敏为 `********`|
+||`pg_catalog.pg_auth_members`|`roleid`、`member`（角色继承关系）|**极易被忽略的检查项**：排查业务账号是否间接继承了 `pg_execute_server_program` 等高危内置角色|
+||`pg_catalog.pg_shadow` / `pg_catalog.pg_authid`|`usename`/`rolname`、`passwd`/`rolpassword`（`md5` 或 `SCRAM-SHA-256` 哈希）|**仅 `SUPERUSER` 可读**；若日志出现针对这两张表的查询，通常意味着攻击者已怀疑拿到超管权限|
+|**配置与会话监控**|`pg_catalog.pg_settings`|`name`、`setting`（对应 `SHOW ALL`，可查 `data_directory`、`log_directory` 等）|敏感环境配置泄露源头，部分敏感参数仅限超管或 `pg_read_all_settings` 查看|
+||`pg_catalog.pg_stat_activity`|`datname`、`usename`、`client_addr`、`query`（正在执行的 SQL）|普通用户仅能看自身会话；超管或 `pg_read_all_stats` 可窥探全实例明文 SQL 与内网客户端 IP|
+|**扩展与文件风险**|`pg_catalog.pg_extension` / `pg_catalog.pg_proc`|已安装扩展（如 `dblink`）与自定义函数定义|用于排查危险扩展、不信任过程语言（如 `plpythonu`）及 `SECURITY DEFINER` 提权函数|
+||`pg_catalog.pg_largeobject`|`loid`、`pageno`、`data`（二进制大对象切片数据）|高权限注入利用 `lo_import`/`lo_export` 写恶意 `.so` 动态库或文件的底层落脚表|
 
 
 
