@@ -388,10 +388,35 @@ SELECT CASE
 
 
 
+##### 3. 时间盲注：延时函数与重负载替代
+
+例：
+```
+-- 1. 标准延时函数（参数单位为秒，支持小数）
+SELECT pg_sleep(5);
+SELECT pg_sleep_for('5 seconds');
+
+-- 2. 结合布尔条件触发延时
+SELECT CASE WHEN (1=1) THEN pg_sleep(5) ELSE pg_sleep(0) END;
+
+-- 3. 重负载计算替代（当 WAF 拦截 pg_sleep 关键字时，通过大数据量循环制造响应延迟）
+SELECT count(*) FROM generate_series(1, 5000000) AS x;
+```
 
 
 
 
+#### 三、高危文件读写与系统交互函数（重点审计面）
+
+以下函数属于 PostgreSQL 的高危敏感能力。在安全运维中，一旦发现普通业务查询或日志中出现这些调用，基本可判定为高危入侵尝试或权限配置严重失当。
+
+|**功能类别**|**核心函数 / 语句**|**所需权限（PostgreSQL 11 及以上）**|**安全风险说明**|
+|---|---|---|---|
+|**读取文件与目录**|`pg_read_file()`、`pg_read_binary_file()`、`pg_ls_dir()`|`SUPERUSER` 或 `pg_read_server_files` 角色|可读取服务器配置文件（如 `pg_hba.conf`、系统密钥等）|
+|**大对象读写**|`lo_import()`、`lo_export()`、`lo_get()`|`SUPERUSER` 或对应服务端文件读写角色|支持二进制文件的导入导出，历史上常被用于落地恶意文件|
+|**数据导入导出**|`COPY table FROM '/path'` / `COPY ... TO '/path'`|`SUPERUSER` 或 `pg_read/write_server_files`|可读写数据库服务器本地文件系统|
+|**系统命令执行**|`COPY table FROM PROGRAM 'cmd'`|`SUPERUSER` 或 `pg_execute_server_program` 角色|直接在操作系统层以 `postgres` 进程身份执行命令|
+|**外部网络连接**|`dblink()` / `dblink_connect()`（需启用 `dblink` 扩展）|扩展执行权限（取决于配置）|可用于内网探测或数据外带（OOB）|
 
 
 
