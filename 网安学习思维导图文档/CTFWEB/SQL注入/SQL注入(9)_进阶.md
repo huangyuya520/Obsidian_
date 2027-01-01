@@ -24,11 +24,11 @@ MySQL 存在多类日志，但在 GetShell 防护中，需要重点区分**运�
 
 
 
-#### 1. 通用查询日志（General Query Log）
+#### ==1. 通用查询日志（General Query Log）==
 
-- **`general_log`**：开关项，默认 `OFF`。开启（`ON`）后，MySQL 会将客户端发来的**每一条** SQL 语句（无论是否执行成功、是否耗时）完整记录下来。
+- ==**`general_log`**：开关项，默认 `OFF`。开启（`ON`）后，MySQL 会将客户端发来的**每一条** SQL 语句（无论是否执行成功、是否耗时）完整记录下来。==
     
-- **`general_log_file`**：路径项，指定日志写入的绝对路径。
+- ==**`general_log_file`**：路径项，指定日志写入的绝对路径。==
     
 - **`log_output`**：决定日志输出去向，默认为 `FILE`（写入磁盘文件），也可设为 `TABLE`（写入 `mysql.general_log` 表）或 `NONE`。如果原本为 `TABLE`，攻击者只需同时将其改为 `FILE` 即可重新落盘。
     
