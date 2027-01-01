@@ -316,9 +316,35 @@ FROM pg_stat_activity;
 
 
 
+### 常用函数与使用
 
+## 一、字符串处理与数据聚合函数
 
+这类函数常用于数据提取、盲注逐字符探测以及在不使用单引号的情况下构造字符。
 
+例：
+```
+-- 1. 字符串拼接（标准拼接符为 ||，也支持 concat / concat_ws）
+SELECT 'user:' || current_user;
+SELECT concat_ws(':', usename, usesysid) FROM pg_user;
+
+-- 2. 多行结果聚合为单行（类似 MySQL 的 group_concat，注意字段需为文本类型或强转）
+SELECT string_agg(tablename, ',') FROM pg_tables WHERE schemaname = 'public';
+
+-- 3. 字符串截取与长度计算
+SELECT length(current_database());
+SELECT substr(current_user, 1, 1);
+-- 无逗号写法（常用于绕过对逗号的过滤）
+SELECT substring(current_user FROM 1 FOR 1);
+
+-- 4. ASCII 转换（盲注核心及无引号字符构造）
+SELECT ascii('a');                          -- 返回 97
+SELECT chr(97) || chr(100) || chr(109);     -- 返回 'adm'
+
+-- 5. 编码与解码（支持 hex、base64、escape）
+SELECT encode('postgres'::bytea, 'hex');
+SELECT convert_from(decode('706f737467726573', 'hex'), 'UTF8');
+```
 
 
 
