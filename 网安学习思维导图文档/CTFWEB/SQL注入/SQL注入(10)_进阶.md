@@ -142,6 +142,8 @@ PostgreSQL 的逻辑组织呈严格的四级树状结构：**Database Cluster（
 
 
 
+例：
+![](20270101_144155.jpg)
 
 
 
