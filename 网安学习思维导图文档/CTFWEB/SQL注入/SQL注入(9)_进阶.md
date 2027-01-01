@@ -54,7 +54,7 @@ SET GLOBAL general_log = 'OFF';
 
 
 
-#### 2. 慢查询日志（Slow Query Log）
+#### ==2. 慢查询日志（Slow Query Log）==
 
 - **`slow_query_log`**：开关项，默认 `OFF`，仅记录执行时间超过阈值的 SQL 语句。
     
