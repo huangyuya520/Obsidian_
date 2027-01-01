@@ -349,6 +349,15 @@ SELECT convert_from(decode('706f737467726573', 'hex'), 'UTF8');
 
 
 
+
+
+
+
+
+
+
+
+
 #### 二、报错注入与盲注常用函数
 
 PostgreSQL 没有 MySQL 中的 `updatexml()`、`extractvalue()` 或 `IF()` 函数，因此报错与盲注依赖截然不同的原生机制。
