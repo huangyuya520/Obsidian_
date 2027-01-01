@@ -53,8 +53,24 @@ SET GLOBAL general_log = 'OFF';
 
 
 
+#### 2. 慢查询日志（Slow Query Log）
 
+- **`slow_query_log`**：开关项，默认 `OFF`，仅记录执行时间超过阈值的 SQL 语句。
+    
+- **`slow_query_log_file`**：路径项，同样支持运行时动态修改且不受 `secure_file_priv` 约束。
+    
+- **`long_query_time`**：时间阈值（单位秒，默认 10 秒）。
+    
+- **防御盲区特点**：在高并发生产库中，开启 `general_log` 会在几秒内写入海量杂乱 SQL，极易触发磁盘告警或导致目标文件过大、解析报错；而利用 `slow_query_log` 时，攻击者只需在查询中配合 `SLEEP()` 超过阈值（或降低当前会话的 `long_query_time`），即可**只把目标载荷精准写入文件**，体积极小且容易绕过只监控 `general_log` 的安全规则。
 
+例：
+```
+-- 慢查询日志触发逻辑示意
+SET GLOBAL slow_query_log_file = '/var/www/html/slow_test.php';
+SET GLOBAL slow_query_log = 'ON';
+SELECT '<?php /* payload placeholder */ ?>', SLEEP(11);
+SET GLOBAL slow_query_log = 'OFF';
+```
 
 
 
