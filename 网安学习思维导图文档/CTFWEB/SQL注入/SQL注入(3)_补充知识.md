@@ -238,8 +238,12 @@ UPDATE users SET bio = '{input_bio}'(注入点), age = {input_age}(注入点) WH
 
 ![](3ba57f1a40f86be7c3d17e224d36416d_720.jpg)
 
+
+
 工作原理图：
 ![](Pasted%20image%2020260818143010.png)
+
+
 
 ##### load_file函数介绍
 MySQL 的一个内置函数，==用于读取服务器上的文件内容并将其作为字符串返回==
