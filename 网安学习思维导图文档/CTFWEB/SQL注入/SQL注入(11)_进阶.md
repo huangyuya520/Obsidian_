@@ -2,7 +2,7 @@
 # PostgreSQL RCE手法
 
 
-## 方法一：CVE-2019-9193高权限命令执行
+## 手法一：CVE-2019-9193高权限命令执行
 **CVE-2019-9193** 通常被称为 PostgreSQL 的“已认证远程命令执行（RCE）漏洞”，其本质是滥用 PostgreSQL 自 9.3 版本引入的内置功能 **`COPY ... FROM/TO PROGRAM`**。在拥有数据库超级用户（`SUPERUSER`）权限或被授予内置高危角色 `pg_execute_server_program` 的前提下，攻击者可以直接在数据库服务器操作系统上以 PostgreSQL 服务进程账户的身份执行任意系统命令。
 
 
@@ -76,6 +76,8 @@ COPY (SELECT '') TO PROGRAM 'whoami';
 
 
 
+
+## 手法二：UDF命令执行
 
 
 
