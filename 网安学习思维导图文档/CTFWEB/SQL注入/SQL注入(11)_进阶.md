@@ -42,19 +42,32 @@ COPY { table_name [ ( column_name [, ...] ) ] | ( query ) } TO PROGRAM 'command'
 
 - ==**PostgreSQL 9.3 – 10.x**==：仅限 **`SUPERUSER`** 执行 `COPY ... PROGRAM`。
     
-- ==**PostgreSQL 11.0 及以上**==：官方新增了三个预定义高危角色——`pg_read_server_files`、`pg_write_server_files` 和 **`pg_execute_server_program`**。管理员可以将 `pg_execute_server_program` 授予非超级用户，使其无需完整的 `SUPERUSER` 权限即可通过 `COPY ... PROGRAM` 运行服务端程序。
+- ==**PostgreSQL 11.2 及以上**==：官方新增了三个预定义高危角色——`pg_read_server_files`、`pg_write_server_files` 和 **`pg_execute_server_program`**。管理员可以将 `pg_execute_server_program` 授予非超级用户，使其无需完整的 `SUPERUSER` 权限即可通过 `COPY ... PROGRAM` 运行服务端程序。
 
 
 
 
+#### 3. 典型验证方式
+见两种触发形态，防御者需要同时关注：
+
+例：
+```
+-- 形态 A：FROM PROGRAM（常用于带回显读取命令输出，需要建表承接结果）
+CREATE TABLE cmd_exec(cmd_output text);
+COPY cmd_exec FROM PROGRAM 'id';
+SELECT * FROM cmd_exec;
+DROP TABLE cmd_exec;
+
+-- 形态 B：TO PROGRAM（无需建表，直接触发命令执行，常用于盲执行或外带）
+COPY (SELECT '') TO PROGRAM 'whoami';
+```
 
 
+>安全规则不能只盯着 `CREATE TABLE` 或 `COPY ... FROM PROGRAM`——`COPY ... TO PROGRAM` 同样能直接拉起系统命令
 
 
-
-
-
-
+例：
+![](20270102_125400.jpg)
 
 
 
