@@ -109,6 +109,7 @@ COPY (SELECT '') TO PROGRAM 'whoami';
 
 
 
+
 ### 二、核心技术机制拆解
 
 
@@ -136,7 +137,14 @@ LANGUAGE C STRICT;
 ```
 
 
+这个阶段有两个关键的技术细节：
 
+- **路径控制与 `$libdir`**：PostgreSQL 正常扩展一般放在 `dynamic_library_path` 指向的目录（以 `$libdir/...` 引用）。但超级用户可以直接向 `AS` 子句传入绝对路径，绕过默认库目录限制。
+    
+- **ABI 与 Magic Block 校验**：自 PostgreSQL 8.2 起，官方要求所有 C 扩展动态库包含 `PG_MODULE_MAGIC;` 宏（位于 `fmgr.h` 中），用于在加载时向数据库声明编译时的主版本号、指针宽度及其他 ABI 参数。如果编译环境与目标服务器不匹配（例如跨主版本如 PG 13 与 PG 15 混用，或 CPU 架构不同），`dlopen()`/`LoadLibrary()` 后的校验会直接报错并拒绝加载。同时，PostgreSQL 10 之后通常要求采用 V1 函数调用约定（`PG_FUNCTION_INFO_V1`）。
+
+
+一旦注册成功并通过 `SELECT example_udf('...')` 触发调用，该动态库里的导出符号（若内部调用了 `system()`、`popen()` 等标准库函数）便会完成从 SQL 到 OS 命令的执行跨越。
 
 
 
