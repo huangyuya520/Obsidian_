@@ -125,6 +125,11 @@ COPY (SELECT '') TO PROGRAM 'whoami';
 
 
 
+
+
+
+
+
 #### 2. `CREATE FUNCTION` 与动态库校验（`PG_MODULE_MAGIC`）
 
 文件落地后，注册阶段对应的典型 SQL 语法结构如下（此处使用占位名称说明语法特征）：
@@ -148,13 +153,7 @@ LANGUAGE C STRICT;
 一旦注册成功并通过 `SELECT example_udf('...')` 触发调用，该动态库里的导出符号（若内部调用了 `system()`、`popen()` 等标准库函数）便会完成从 SQL 到 OS 命令的执行跨越。
 
 
-
-
-
-
-
 例：
-
 ![](20270102_130732.jpg)
 
 
