@@ -124,6 +124,7 @@ COPY (SELECT '') TO PROGRAM 'whoami';
 - **文件落地与清理**：最后调用 `lo_export(oid, '/path/to/library.so')` 将二进制内容从数据库完整导出到操作系统路径。导出完成后，攻击行为也常伴随 `lo_unlink(oid)` 删除大对象记录以降低残留特征。
 
 
+
 #### 2. `CREATE FUNCTION` 与动态库校验（`PG_MODULE_MAGIC`）
 
 文件落地后，注册阶段对应的典型 SQL 语法结构如下（此处使用占位名称说明语法特征）：
@@ -152,38 +153,12 @@ LANGUAGE C STRICT;
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 例：
 
 ![](20270102_130732.jpg)
 
 
-
+![](20270102_131118.jpg)
 
 
 
