@@ -78,16 +78,49 @@ COPY (SELECT '') TO PROGRAM 'whoami';
 
 
 ## 手法二：UDF命令执行
+**UDF（User-Defined Function，用户自定义函数）命令执行**==本质上是滥用数据库合法的 **C 语言扩展加载机制**，将外部共享库（Linux 下的 `.so` 或 Windows 下的 `.dll`）写入目标主机并加载进数据库服务进程空间，从而把 SQL 执行权转化为操作系统命令执行权==。
+
+例：
+![](Pasted%20image%2020270102130324.png)
+
+
+
+
+### 一、权限边界与进程架构
+理解 UDF 为什么能形成高危 RCE，关键在于看清 PostgreSQL 的进程边界：
+
+
+例：
+![](Pasted%20image%2020270102130428.png)
+
+
+
+在 PostgreSQL 的多进程模型中，`Postmaster` 负责监听连接并为每个客户端请求派生独立的 **`Backend Process`**（后端工作进程）。所有 SQL 解析、查询执行以及 `LANGUAGE C` 动态库加载都直接运行在 `Backend Process` 的内存地址空间内，而非某个受限沙箱中。一旦共享库被加载，其中的原生 C 代码不仅拥有读取或破坏 **`Shared Memory`**（共享内存）与 **`Data Files`**（数据文件）的能力，还能直接以运行数据库服务的操作系统账户（Linux 下常见为 `postgres`）身份调用系统 API。
+
+从前置条件来看，该手法通常需要同时满足以下要素：
+
+- **超级用户权限**：PostgreSQL 的权限模型将 `C` 定义为不受信任语言（Untrusted Language），默认仅超级用户（Superuser）可以执行 `CREATE FUNCTION ... LANGUAGE C`。即使在 PostgreSQL 11 及以上版本中被授予了 `pg_write_server_files` 等文件写入内置角色，没有超级用户权限也通常无法注册 C 函数。
+    
+- **多语句执行能力**：注册函数属于 DDL 语句（`CREATE FUNCTION`），在 SQL 注入场景下一般需要驱动或应用层允许堆叠查询（Stacked Queries，通过分号 `;` 执行多条语句）。
+    
+- **可写且允许加载执行的路径**：服务端需存在 `postgres` 进程可写的目录（如未配置特殊限制时的 `/tmp`），且文件系统挂载选项未启用 `noexec`。
 
 
 
 
 
+### 二、核心技术机制拆解
 
 
+#### 1. 大对象（Large Object）的文件写入机制
 
+与 MySQL 常用 `INTO DUMPFILE` 直接写二进制不同，PostgreSQL 在历史和常见实践中多借助**大对象**机制将二进制数据先存入数据库、再导出到服务器磁盘：
 
-
+- **数据分片存储**：大对象通过唯一整数 OID 标识，底层按页切分（通常每页 2KB，即 `LOBLKSIZE`）保存在系统表 `pg_largeobject` 中。
+    
+- **接口演进**：早期或部分宽松环境中常看到直接向 `pg_largeobject` 插入解码后字节的 SQL（如搭配 `decode(..., 'hex')` 或 `'base64'`）；在 PostgreSQL 9.4 及后续版本中，更规范的写入方式是调用内置函数 `lo_create(oid)` 创建对象，再分段调用 `lo_put(oid, offset, data)`（或结合 `lo_open`、`lowrite`）写入字节，以规避单条 SQL 长度上限或对系统表的直接写入限制。
+    
+- **文件落地与清理**：最后调用 `lo_export(oid, '/path/to/library.so')` 将二进制内容从数据库完整导出到操作系统路径。导出完成后，攻击行为也常伴随 `lo_unlink(oid)` 删除大对象记录以降低残留特征。
 
 
 
